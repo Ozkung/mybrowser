@@ -10,6 +10,7 @@
   --error: #ff6b6b;
   --ok: #3ecf8e;
   --stage: #15161a;
+  color-scheme: dark;
   font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", sans-serif;
   font-size: 13px;
 }
@@ -22,6 +23,12 @@ button, select {
   padding: 4px 10px; cursor: pointer; height: 30px;
 }
 button:hover, select:hover { border-color: #555; background: #303238; }
+select {
+  appearance: none; -webkit-appearance: none; padding-right: 26px;
+  background-image: linear-gradient(45deg, transparent 50%, #9a9ca3 50%), linear-gradient(135deg, #9a9ca3 50%, transparent 50%);
+  background-position: right 13px center, right 8px center; background-size: 5px 5px; background-repeat: no-repeat;
+}
+select option { background: var(--panel2); color: var(--text); }
 input[type=number], .url input, #filter, .eval input {
   background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; height: 30px;
 }

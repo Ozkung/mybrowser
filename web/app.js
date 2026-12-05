@@ -22,7 +22,8 @@ const save = () => localStorage.setItem('mybrowser.state', JSON.stringify(state)
 let currentUrl = '';
 let currentSrc = '';
 let frames = [];          // { dev, el, screen, iframe, bar, bridge }
-let targets = {};         // { t0: 'https://example.com' }
+let targets = {};         // { 'http://127.0.0.1:54321': 'https://example.com' }
+let desktop = false;      // true เมื่อเปิดในแอพ desktop
 let errorCount = 0;
 let evalSeq = 0;
 const pendingEval = new Map();
@@ -45,13 +46,18 @@ async function refreshTargets() {
   try { targets = await (await fetch('/api/targets')).json(); } catch { /* ignore */ }
 }
 
-/** แปลง URL ของ proxy (tN.localhost) กลับเป็น URL จริง */
+/** แปลง URL ของ proxy (http://127.0.0.1:PORT) กลับเป็น URL จริง */
 function realUrl(href) {
   try {
     const u = new URL(href);
-    const m = u.hostname.match(/^(t\d+)\.localhost$/);
-    if (m && targets[m[1]]) return targets[m[1]] + u.pathname + u.search + u.hash;
-    if (m) refreshTargets();
+    if (targets[u.origin]) return targets[u.origin] + u.pathname + u.search + u.hash;
+    if (u.hostname === '127.0.0.1' && u.port !== location.port) refreshTargets();
+fetch('/api/info').then((r) => r.json()).then((info) => {
+  desktop = !!info.desktop;
+  document.body.classList.toggle('desktop', desktop);
+  $('btnInspector').classList.toggle('hidden', !desktop);
+  $('btnOpen').classList.toggle('hidden', desktop); // ในแอพ desktop ไม่มีแท็บใหม่ให้เปิด
+}).catch(() => {});
     return href;
   } catch { return href; }
 }
@@ -89,6 +95,12 @@ async function load(input) {
       const j = await r.json();
       src = j.proxied;
       await refreshTargets();
+fetch('/api/info').then((r) => r.json()).then((info) => {
+  desktop = !!info.desktop;
+  document.body.classList.toggle('desktop', desktop);
+  $('btnInspector').classList.toggle('hidden', !desktop);
+  $('btnOpen').classList.toggle('hidden', desktop); // ในแอพ desktop ไม่มีแท็บใหม่ให้เปิด
+}).catch(() => {});
     } catch (e) {
       logLine('error', 'เปิดผ่าน proxy ไม่ได้: ' + e.message + '\n(เซิร์ฟเวอร์ MyBrowser ยังทำงานอยู่หรือไม่?)');
       return;
@@ -354,7 +366,7 @@ window.addEventListener('message', (e) => {
         if (document.activeElement !== els.url) els.url.value = real;
         currentUrl = real;
         history.replaceState(null, '', '?url=' + encodeURIComponent(real));
-        document.title = (d.title ? d.title + ' — ' : '') + 'MyBrowser';
+        setTitle(d.title || '');
         if (d.type === 'ready') setStatus(`${d.title || real}${d.loadMs ? ' · โหลด ' + d.loadMs + ' ms' : ''}`);
       }
       if (d.type === 'ready') f.bar.className = 'loading done';
@@ -426,6 +438,12 @@ $('btnReload').onclick = reload;
 $('btnBack').onclick = () => frames.forEach((f) => sendCmd(f, { cmd: 'back' }));
 $('btnForward').onclick = () => frames.forEach((f) => sendCmd(f, { cmd: 'forward' }));
 $('btnOpen').onclick = () => currentUrl && window.open(currentUrl, '_blank', 'noopener');
+$('btnInspector').onclick = () => fetch('/api/inspector');
+
+function setTitle(t) {
+  document.title = (t ? t + ' — ' : '') + 'MyBrowser';
+  if (desktop) fetch('/api/title?t=' + encodeURIComponent(t)).catch(() => {});
+}
 els.proxy.onchange = () => { state.proxy = els.proxy.checked; save(); if (currentUrl) load(currentUrl); updateLock(); };
 els.device.onchange = () => selectDevice(els.device.value);
 const onSize = () => {
@@ -491,6 +509,7 @@ document.addEventListener('keydown', (e) => {
   if (mod && e.key.toLowerCase() === 'l') { e.preventDefault(); els.url.focus(); }
   else if (mod && !e.shiftKey && e.key.toLowerCase() === 'r') { e.preventDefault(); reload(); }
   else if (e.key === 'F12' || (mod && e.key === '`')) { e.preventDefault(); toggleDevtools(); }
+  else if (desktop && mod && e.shiftKey && e.key.toLowerCase() === 'i') { e.preventDefault(); $('btnInspector').click(); }
   else if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); $('btnBack').click(); }
   else if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); $('btnForward').click(); }
 });
@@ -504,5 +523,11 @@ syncControls();
 updateLock();
 connectEvents();
 refreshTargets();
+fetch('/api/info').then((r) => r.json()).then((info) => {
+  desktop = !!info.desktop;
+  document.body.classList.toggle('desktop', desktop);
+  $('btnInspector').classList.toggle('hidden', !desktop);
+  $('btnOpen').classList.toggle('hidden', desktop); // ในแอพ desktop ไม่มีแท็บใหม่ให้เปิด
+}).catch(() => {});
 const startUrl = new URLSearchParams(location.search).get('url');
 if (startUrl) load(startUrl);

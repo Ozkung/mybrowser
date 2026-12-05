@@ -1,38 +1,52 @@
 # MyBrowser
 
-Browser สำหรับทดสอบเว็บและโปรแกรม เขียนด้วย **Rust** และใช้งานผ่านเบราว์เซอร์ที่มีอยู่แล้ว (Chrome, Edge, Firefox)
-
-ตัวโปรแกรมเป็นไฟล์เดียว รันแล้วเปิด `http://localhost:8080` ก็ใช้งานได้เลย
+แอพ desktop สำหรับทดสอบเว็บและโปรแกรม เขียนด้วย **Rust** ([Tauri](https://tauri.app)) ใช้ได้บน Windows, macOS และ Linux
 
 ## ความสามารถ
 
 - **จำลองอุปกรณ์**: iPhone, Pixel, Galaxy, iPad, Laptop, Desktop หรือกำหนดขนาดเอง หมุนจอได้ ซูมได้
-- **หลายจอพร้อมกัน**: ดูมือถือ แท็บเล็ต และ Laptop ข้างกันในหน้าเดียว
+- **หลายจอพร้อมกัน**: ดูมือถือ แท็บเล็ต และ Laptop ข้างกันในหน้าต่างเดียว
 - **DevTools ในตัว** (F12)
   - Console: ดู `console.log/info/warn/error`, error ที่ไม่ได้ดักจับ และ Promise rejection
   - Network: ทุก request (HTML, JS, CSS, รูป, API) พร้อม status, ประเภท, ขนาด และเวลา
   - รันคำสั่ง JavaScript ในหน้าเว็บที่ทดสอบได้ทันที
-- **Proxy**: เปิดเว็บที่ปกติห้ามฝังใน iframe ได้ (ลบ `X-Frame-Options` / CSP ให้) และดักจับ console/network ให้อัตโนมัติ โดยไม่ต้องแก้โค้ดเว็บ
+- **Web Inspector ตัวเต็ม** (ปุ่ม 🔍 หรือ `Ctrl+Shift+I`): ตรวจ Elements, CSS, Sources, Storage ของหน้าที่ทดสอบได้
+- **Proxy ในตัว**: เปิดเว็บที่ปกติห้ามฝังได้ (ลบ `X-Frame-Options` / CSP ให้) และดักจับ console/network ให้อัตโนมัติ โดยไม่ต้องแก้โค้ดเว็บที่ทดสอบ
 - รองรับ https ที่ใช้ certificate แบบ self-signed (สำหรับเซิร์ฟเวอร์ทดสอบในเครื่อง)
 - จำประวัติ URL และการตั้งค่าไว้
 
-## ติดตั้งและรัน
+## ติดตั้งเครื่องมือ (ครั้งแรกครั้งเดียว)
 
-ต้องมี Rust (ติดตั้งจาก <https://rustup.rs>)
+1. ติดตั้ง Rust จาก <https://rustup.rs>
+2. ติดตั้งส่วนที่ระบบต้องใช้
+   - **Windows**: Microsoft C++ Build Tools (เลือก "Desktop development with C++") ส่วน WebView2 มีใน Windows 10/11 อยู่แล้ว
+   - **macOS**: รัน `xcode-select --install`
+   - **Linux (Ubuntu/Debian)**:
+     ```bash
+     sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev libayatana-appindicator3-dev librsvg2-dev
+     ```
+
+รายละเอียดเพิ่มเติม: <https://tauri.app/start/prerequisites/>
+
+## รันแอพ
 
 ```bash
 cargo run --release
 ```
 
-จากนั้นเปิด **http://localhost:8080** ใน Chrome
-
-เปลี่ยนพอร์ตได้:
+## สร้างไฟล์ติดตั้ง (.exe / .msi / .dmg / .deb / .AppImage)
 
 ```bash
-cargo run --release -- 9000
+cargo install tauri-cli --version "^2" --locked
 ```
 
-ไฟล์โปรแกรมที่ build แล้วอยู่ที่ `target/release/mybrowser` (บน Windows คือ `mybrowser.exe`) คัดลอกไปใช้ที่ไหนก็ได้ เพราะหน้าเว็บฝังอยู่ในไฟล์แล้ว
+```bash
+cargo tauri build
+```
+
+ไฟล์ติดตั้งจะอยู่ใน `target/release/bundle/`
+
+หรือให้ GitHub สร้างให้ครบทุกระบบ: ไปที่แท็บ **Actions** → **Build installers** → **Run workflow** แล้วดาวน์โหลดจากส่วน Artifacts
 
 ## ลองใช้กับเว็บตัวอย่าง
 
@@ -42,7 +56,7 @@ python3 examples/demo-server.py
 
 แล้วพิมพ์ `localhost:3000` ในช่อง URL ของ MyBrowser
 
-เว็บตัวอย่างนี้ตั้งใจส่ง `X-Frame-Options: DENY` มาด้วย ซึ่งปกติจะฝังใน iframe ไม่ได้ แต่เปิดผ่าน MyBrowser ได้
+เว็บตัวอย่างนี้ตั้งใจส่ง `X-Frame-Options: DENY` มาด้วย ซึ่งปกติจะฝังไม่ได้ แต่เปิดใน MyBrowser ได้
 
 ## คีย์ลัด
 
@@ -50,25 +64,35 @@ python3 examples/demo-server.py
 |---|---|
 | `Ctrl+L` | ไปที่ช่อง URL |
 | `Ctrl+R` | โหลดหน้าที่ทดสอบใหม่ |
-| `F12` หรือ ``Ctrl+` `` | เปิด/ปิด DevTools |
+| `F12` หรือ ``Ctrl+` `` | เปิด/ปิด DevTools ในตัว |
+| `Ctrl+Shift+I` | เปิด Web Inspector ตัวเต็ม |
 | `Alt+←` / `Alt+→` | ย้อนกลับ / ไปข้างหน้า |
 | `↑` / `↓` ในช่องรัน JS | เรียกคำสั่งเก่า |
-
-เปิด URL ได้ทันทีด้วย `http://localhost:8080/?url=localhost:3000`
 
 ## หลักการทำงาน
 
 ```
-Chrome ──► http://localhost:8080        หน้า UI ของ MyBrowser
+หน้าต่างแอพ (Tauri WebView) ──► หน้า UI ของ MyBrowser  (เซิร์ฟเวอร์ในตัว 127.0.0.1:47800)
    │
-   └─ iframe ► http://t0.localhost:8080  ──(Rust proxy)──►  เว็บที่ทดสอบ เช่น http://localhost:3000
+   └─ เฟรมจำลองอุปกรณ์ ──► http://127.0.0.1:<พอร์ต> ──(Rust proxy)──► เว็บที่ทดสอบ เช่น http://localhost:3000
 ```
 
-- ทุกเว็บที่เปิดจะได้ที่อยู่ย่อย `tN.localhost` แยกกันตาม origin ทำให้ path แบบ `/api/...` ยังใช้ได้ตามปกติ
-- proxy ลบ header ที่ห้ามฝัง iframe และฉีด `bridge.js` เข้าไปในหน้า HTML เพื่อส่ง console/error กลับมาที่ UI
-- ทุก request ที่ผ่าน proxy จะถูกส่งไปแสดงในแท็บ Network แบบ real-time (Server-Sent Events)
+- แต่ละเว็บ (origin) ที่เปิดจะได้พอร์ตของตัวเอง ทำให้ path แบบ `/api/...` ยังใช้ได้ตามปกติ
+- proxy ลบ header ที่ห้ามฝัง และฉีด `bridge.js` เข้าไปในหน้า HTML เพื่อส่ง console/error กลับมาที่ UI
+- ทุก request ที่ผ่าน proxy จะแสดงในแท็บ Network แบบ real-time
 - redirect และลิงก์ที่ไปเว็บอื่นจะถูกเปิดผ่าน proxy ต่อให้อัตโนมัติ
-- เซิร์ฟเวอร์ฟังเฉพาะ `127.0.0.1` เท่านั้น เครื่องอื่นในเครือข่ายเข้าไม่ได้
+- เซิร์ฟเวอร์ฟังเฉพาะ `127.0.0.1` เครื่องอื่นในเครือข่ายเข้าไม่ได้
+- engine ที่ใช้แสดงผลเป็นของระบบ: WebView2 (Chromium) บน Windows, WebKit บน macOS และ Linux
+
+### โหมดเซิร์ฟเวอร์ (ไม่เปิดหน้าต่าง)
+
+ใช้ได้ถ้าอยากเปิดผ่าน Chrome แทน:
+
+```bash
+cargo run --release -- --serve 8080
+```
+
+แล้วเปิด `http://localhost:8080` (บน Windows ข้อความในโหมดนี้จะไม่แสดงใน terminal เพราะ release build ซ่อนหน้าต่าง console ไว้)
 
 ### โหมดเปิดตรง (ปิด Proxy)
 
@@ -83,18 +107,23 @@ Chrome ──► http://localhost:8080        หน้า UI ของ MyBrowse
 - การจำลองอุปกรณ์เปลี่ยนแค่ขนาดหน้าจอ ยังไม่เปลี่ยน User-Agent และยังไม่จำลอง touch
 - ยังไม่รองรับ WebSocket ผ่าน proxy ฟีเจอร์ hot-reload ของ dev server (เช่น Vite, webpack) จึงอาจไม่ทำงาน ให้กดโหลดใหม่เอง
 - เว็บที่ตรวจสอบว่าตัวเองถูกฝังใน iframe (frame-busting ด้วย JavaScript) หรือใช้ระบบ login ที่ผูกกับโดเมน อาจทำงานไม่ครบ
-- Cookie ของเว็บที่เปิดผ่าน proxy จะผูกกับ `tN.localhost` และเลข `N` จะเริ่มใหม่ทุกครั้งที่เปิดโปรแกรมใหม่
+- Cookie ของทุกเว็บที่เปิดผ่าน proxy จะอยู่ที่ `127.0.0.1` ร่วมกัน (cookie ไม่แยกตามพอร์ต) ถ้าสองเว็บใช้ชื่อ cookie ซ้ำกันอาจทับกันได้
+- การแสดงผลบน Windows (Chromium) กับ macOS/Linux (WebKit) อาจต่างกันเล็กน้อย เหมือนเปิดใน Chrome กับ Safari
 
 ## โครงสร้างไฟล์
 
 ```
-src/main.rs              เซิร์ฟเวอร์และ proxy (Rust: axum + reqwest)
+src/main.rs              เปิดหน้าต่างแอพ (Tauri) และโหมด --serve
+src/server.rs            เซิร์ฟเวอร์และ proxy (axum + reqwest)
 web/index.html           หน้า UI
 web/style.css
 web/app.js               ตรรกะของ UI: อุปกรณ์, DevTools, Network
 web/devices.js           รายการอุปกรณ์ (เพิ่มเองได้)
 web/bridge.js            สคริปต์ที่ฉีดเข้าเว็บที่ทดสอบ
+tauri.conf.json          ตั้งค่าแอพ (ชื่อ, ไอคอน, ไฟล์ติดตั้ง)
+icons/                   ไอคอนแอพ
 examples/demo-server.py  เว็บตัวอย่างสำหรับลองใช้
+.github/workflows/       สร้างไฟล์ติดตั้งทุกระบบบน GitHub
 ```
 
-แก้ไฟล์ใน `web/` แล้วต้อง `cargo build` ใหม่ เพราะไฟล์ถูกฝังในตัวโปรแกรม
+แก้ไฟล์ใน `web/` แล้วต้อง build ใหม่ เพราะไฟล์ถูกฝังในตัวโปรแกรม

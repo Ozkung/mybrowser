@@ -46,6 +46,24 @@ cargo tauri build
 
 ไฟล์ติดตั้งจะอยู่ใน `target/release/bundle/`
 
+### สร้าง .exe สำหรับ Windows จากเครื่อง Linux
+
+```bash
+sudo apt install mingw-w64 nsis
+```
+
+```bash
+rustup target add x86_64-pc-windows-gnu
+```
+
+```bash
+cargo tauri build --target x86_64-pc-windows-gnu --bundles nsis
+```
+
+ได้ตัวติดตั้งที่ `target/x86_64-pc-windows-gnu/release/bundle/nsis/MyBrowser_<เวอร์ชัน>_x64-setup.exe`
+
+ถ้าจะใช้ `mybrowser.exe` แบบไม่ติดตั้ง ต้องวาง `WebView2Loader.dll` (อยู่ในโฟลเดอร์เดียวกัน) ไว้คู่กันเสมอ
+
 หรือให้ GitHub สร้างให้ครบทุกระบบ: ไปที่แท็บ **Actions** → **Build installers** → **Run workflow** แล้วดาวน์โหลดจากส่วน Artifacts
 
 ## ลองใช้กับเว็บตัวอย่าง

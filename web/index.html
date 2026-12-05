@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyBrowser</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="row">
+      <button id="btnBack" title="ย้อนกลับ (Alt+←)">←</button>
+      <button id="btnForward" title="ไปข้างหน้า (Alt+→)">→</button>
+      <button id="btnReload" title="โหลดใหม่ (Ctrl+R)">⟳</button>
+      <form id="urlForm" class="url">
+        <span id="lock" class="lock" title="">●</span>
+        <input id="url" list="history" autocomplete="off" spellcheck="false"
+               placeholder="พิมพ์ URL เช่น localhost:3000 หรือ https://example.com  (Ctrl+L)">
+        <datalist id="history"></datalist>
+      </form>
+      <button id="btnOpen" title="เปิดในแท็บใหม่ของเบราว์เซอร์">↗</button>
+      <label class="toggle" title="เปิดผ่าน proxy ของ MyBrowser: เปิดเว็บที่ห้ามฝัง iframe ได้ และดักจับ console/network ได้อัตโนมัติ">
+        <input type="checkbox" id="proxy" checked> Proxy
+      </label>
+    </div>
+    <div class="row">
+      <select id="device" title="อุปกรณ์"></select>
+      <input id="w" type="number" min="200" max="4000" title="ความกว้าง (px)">
+      <span class="x">×</span>
+      <input id="h" type="number" min="200" max="4000" title="ความสูง (px)">
+      <button id="btnRotate" title="หมุนจอ">⤾ หมุน</button>
+      <select id="zoom" title="ซูม">
+        <option value="fit">พอดีจอ</option>
+        <option value="0.5">50%</option>
+        <option value="0.75">75%</option>
+        <option value="1">100%</option>
+      </select>
+      <label class="toggle" title="แสดงหลายอุปกรณ์พร้อมกัน">
+        <input type="checkbox" id="multi"> หลายจอ
+      </label>
+      <span class="spacer"></span>
+      <span id="status" class="status"></span>
+      <button id="btnConsole" title="แสดง/ซ่อน DevTools (F12)">🛠 DevTools <b id="errBadge" class="badge hidden">0</b></button>
+    </div>
+  </header>
+
+  <main id="stage" class="stage">
+    <div id="empty" class="empty">
+      <h1>MyBrowser</h1>
+      <p>Browser สำหรับทดสอบเว็บและโปรแกรมของคุณ</p>
+      <ul>
+        <li>พิมพ์ URL ด้านบน เช่น <a href="#" data-url="http://localhost:3000">localhost:3000</a></li>
+        <li>เลือกอุปกรณ์ / หมุนจอ / ดูหลายจอพร้อมกัน</li>
+        <li>เปิด DevTools (F12) เพื่อดู Console, Network และรันคำสั่ง JavaScript</li>
+      </ul>
+    </div>
+  </main>
+
+  <section id="devtools" class="devtools hidden">
+    <div class="resizer" id="resizer"></div>
+    <div class="dt-head">
+      <button class="tab active" data-tab="console">Console</button>
+      <button class="tab" data-tab="network">Network <span id="netCount" class="muted"></span></button>
+      <span class="sep"></span>
+      <input id="filter" placeholder="ค้นหา…" spellcheck="false">
+      <span id="levels" class="levels">
+        <label><input type="checkbox" value="log" checked>log</label>
+        <label><input type="checkbox" value="info" checked>info</label>
+        <label><input type="checkbox" value="warn" checked>warn</label>
+        <label><input type="checkbox" value="error" checked>error</label>
+        <label><input type="checkbox" value="debug">debug</label>
+      </span>
+      <label class="toggle" title="ไม่ล้าง log เมื่อเปิดหน้าใหม่"><input type="checkbox" id="preserve"> เก็บ log</label>
+      <button id="btnClear" title="ล้าง">🚫 ล้าง</button>
+    </div>
+    <div id="pane-console" class="pane">
+      <div id="consoleList" class="list"></div>
+      <form id="evalForm" class="eval">
+        <span>›</span>
+        <input id="evalInput" placeholder="รัน JavaScript ในหน้าเว็บ เช่น document.title  (Enter รัน, ↑↓ ประวัติ)" spellcheck="false" autocomplete="off">
+      </form>
+    </div>
+    <div id="pane-network" class="pane hidden">
+      <table class="net">
+        <thead><tr><th>สถานะ</th><th>Method</th><th>URL</th><th>ประเภท</th><th>ขนาด</th><th>เวลา</th></tr></thead>
+        <tbody id="netList"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

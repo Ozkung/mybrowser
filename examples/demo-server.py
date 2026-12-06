@@ -12,10 +12,12 @@ PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>Demo App</titl
 <button onclick="fetch('/api/data').then(r=>r.json()).then(d=>console.log('ข้อมูล', d))">fetch /api/data</button>
 <button onclick="fetch('/api/missing')">fetch 404</button>
 <a href="/about">ไปหน้า About</a>
+<p><button id="inc" onclick="document.getElementById('n').textContent=++window.n">+1</button> นับ: <b id="n">0</b>
+&nbsp; <input id="name" placeholder="ชื่อ"> <button id="greet" onclick="document.getElementById('hi').textContent='สวัสดี '+document.getElementById('name').value">ทักทาย</button> <b id="hi"></b></p>
 <div class="grid" style="margin-top:16px"><div class="card">1</div><div class="card">2</div><div class="card">3</div><div class="card">4</div></div>
 <script>
 function size(){document.getElementById('w').textContent='ขนาดจอ: '+innerWidth+' × '+innerHeight}
-size();addEventListener('resize',size);
+size();addEventListener('resize',size);window.n=0;
 console.log('Demo App โหลดแล้ว', navigator.userAgent);
 console.info('info message');
 </script></body></html>"""

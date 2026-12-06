@@ -35,6 +35,7 @@ const STYLE_CSS: &str = include_str!("../web/style.css");
 const APP_JS: &str = include_str!("../web/app.js");
 const DEVICES_JS: &str = include_str!("../web/devices.js");
 const BRIDGE_JS: &str = include_str!("../web/bridge.js");
+const AUTOCLICK_JS: &str = include_str!("../web/autoclick.js");
 
 const BRIDGE_PATH: &str = "/__mybrowser/bridge.js";
 const MAX_BODY: usize = 200 * 1024 * 1024;
@@ -138,6 +139,7 @@ pub async fn start(port: u16, hook: Option<Hook>) -> std::io::Result<String> {
         .route("/style.css", get(|| async { asset(STYLE_CSS, "text/css; charset=utf-8") }))
         .route("/app.js", get(|| async { asset(APP_JS, "text/javascript; charset=utf-8") }))
         .route("/devices.js", get(|| async { asset(DEVICES_JS, "text/javascript; charset=utf-8") }))
+        .route("/autoclick.js", get(|| async { asset(AUTOCLICK_JS, "text/javascript; charset=utf-8") }))
         .route("/bridge.js", get(|| async { asset(BRIDGE_JS, "text/javascript; charset=utf-8") }))
         .route("/api/info", get(api_info))
         .route("/api/target", get(api_target))

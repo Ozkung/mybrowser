@@ -14,9 +14,9 @@
       <button id="btnReload" title="โหลดใหม่ (Ctrl+R)">⟳</button>
       <form id="urlForm" class="url">
         <span id="lock" class="lock" title="">●</span>
-        <input id="url" list="history" autocomplete="off" spellcheck="false"
+        <input id="url" autocomplete="off" spellcheck="false"
                placeholder="พิมพ์ URL เช่น localhost:3000 หรือ https://example.com  (Ctrl+L)">
-        <datalist id="history"></datalist>
+        <ul id="history" class="suggest hidden"></ul>
       </form>
       <button id="btnOpen" title="เปิดในแท็บใหม่ของเบราว์เซอร์">↗</button>
       <label class="toggle" title="เปิดผ่าน proxy ของ MyBrowser: เปิดเว็บที่ห้ามฝัง iframe ได้ และดักจับ console/network ได้อัตโนมัติ">
@@ -62,6 +62,7 @@
     <div class="dt-head">
       <button class="tab active" data-tab="console">Console</button>
       <button class="tab" data-tab="network">Network <span id="netCount" class="muted"></span></button>
+      <button class="tab" data-tab="autoclick">🖱 Auto Click <span class="ac-dot"></span></button>
       <span class="sep"></span>
       <input id="filter" placeholder="ค้นหา…" spellcheck="false">
       <span id="levels" class="levels">
@@ -80,6 +81,59 @@
         <span>›</span>
         <input id="evalInput" placeholder="รัน JavaScript ในหน้าเว็บ เช่น document.title  (Enter รัน, ↑↓ ประวัติ)" spellcheck="false" autocomplete="off">
       </form>
+    </div>
+    <div id="pane-autoclick" class="pane hidden autoclick">
+      <section class="ac-actions">
+        <h3>ตั้งเวลาคลิก</h3>
+        <table class="ac-table">
+          <thead><tr>
+            <th></th><th>คลิกที่</th><th>จำนวน</th><th>ทุก</th><th>เริ่ม</th><th>สถานะ</th><th></th>
+          </tr></thead>
+          <tbody id="acActions"></tbody>
+        </table>
+        <div class="ac-row">
+          <button id="acAdd">＋ เพิ่ม action</button>
+          <button id="acStartAll" class="primary">▶ เริ่มทั้งหมด</button>
+          <button id="acStopAll">■ หยุดทั้งหมด</button>
+          <label class="toggle"><input type="checkbox" id="acStopOnError" checked> หยุดเมื่อหา element ไม่เจอ</label>
+        </div>
+        <p class="hint">จำนวน 0 = คลิกไปเรื่อย ๆ จนกดหยุด · ติ๊กช่องหน้าแถวเพื่อเลือก action ที่จะรันตอนกด "เริ่มทั้งหมด"</p>
+      </section>
+
+      <section>
+        <h3>บันทึก &amp; เล่นซ้ำ</h3>
+        <div class="ac-row">
+          <button id="acRecord">● บันทึก</button>
+          <button id="acPlay" class="primary" data-ac-start>▶ เล่น</button>
+          <button data-ac-stop>■ หยุด</button>
+          <label>รอบ <input id="acLoops" type="number" min="0" value="1"></label>
+          <label>เว้น <input id="acDelay" type="number" min="0" step="100" value="500"> ms</label>
+        </div>
+        <ol id="acSteps" class="ac-steps"></ol>
+        <div class="ac-row">
+          <span id="acPlayStatus" class="muted ac-status grow"></span>
+          <button id="acExport" title="คัดลอกขั้นตอนเป็น JSON">⧉ คัดลอก</button>
+          <button id="acImport" title="วางขั้นตอนจาก JSON">⇩ นำเข้า</button>
+          <button id="acClearSteps">ล้าง</button>
+        </div>
+      </section>
+
+      <section>
+        <h3>สุ่มคลิก (Monkey test)</h3>
+        <div class="ac-row">
+          <label>จำนวน <input id="acMonkeyCount" type="number" min="0" value="100"></label>
+          <label>ทุก <input id="acMonkeyInterval" type="number" min="10" step="50" value="300"> ms</label>
+        </div>
+        <div class="ac-row">
+          <label class="toggle"><input type="checkbox" id="acStay" checked> อยู่ในเว็บเดิม (ไม่กดลิงก์ไปเว็บอื่น)</label>
+        </div>
+        <div class="ac-row">
+          <button id="acMonkeyStart" class="primary" data-ac-start>▶ เริ่ม</button>
+          <button data-ac-stop>■ หยุด</button>
+          <span id="acMonkeyStatus" class="muted ac-status"></span>
+        </div>
+        <p class="hint">สุ่มกดปุ่ม ลิงก์ และช่องเลือกในหน้า เพื่อหา error — ดูผลที่แท็บ Console</p>
+      </section>
     </div>
     <div id="pane-network" class="pane hidden">
       <table class="net">

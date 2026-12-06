@@ -1,4 +1,5 @@
 import { DEVICES, MULTI_SET, byId } from './devices.js';
+import * as autoclick from './autoclick.js';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -67,13 +68,28 @@ function addHistory(url) {
   localStorage.setItem('mybrowser.history', JSON.stringify(urlHistory));
   renderHistory();
 }
+// รายการประวัติ URL ใต้ช่อง URL (ทำเองแทน <datalist> เพราะบน WebKit มันกินปุ่ม Enter)
+let suggestIndex = -1;
 function renderHistory() {
+  const q = els.url.value.trim().toLowerCase();
+  const items = urlHistory.filter((u) => !q || u.toLowerCase().includes(q)).slice(0, 8);
   els.history.innerHTML = '';
-  for (const u of urlHistory) {
-    const o = document.createElement('option');
-    o.value = u;
-    els.history.appendChild(o);
+  suggestIndex = -1;
+  for (const u of items) {
+    const li = document.createElement('li');
+    li.textContent = u;
+    li.addEventListener('mousedown', (e) => { e.preventDefault(); hideHistory(); load(u); els.url.blur(); });
+    els.history.appendChild(li);
   }
+  els.history.classList.toggle('hidden', !items.length || document.activeElement !== els.url);
+}
+function hideHistory() { els.history.classList.add('hidden'); suggestIndex = -1; }
+function moveSuggest(d) {
+  const items = [...els.history.children];
+  if (!items.length || els.history.classList.contains('hidden')) return false;
+  suggestIndex = (suggestIndex + d + items.length + 1) % (items.length + 1) - 1;
+  items.forEach((li, i) => li.classList.toggle('active', i === suggestIndex));
+  return true;
 }
 
 // ---------------- loading ----------------
@@ -115,6 +131,7 @@ fetch('/api/info').then((r) => r.json()).then((info) => {
 }
 
 function setSrc(f, src) {
+  autoclick.onFrameLoading(f);
   f.bridge = false;
   f.bar.className = 'loading';
   void f.bar.offsetWidth;
@@ -352,6 +369,7 @@ window.addEventListener('message', (e) => {
   const f = frames.find((fr) => fr.iframe.contentWindow === e.source);
   if (!f) return;
   f.bridge = true;
+  autoclick.onMessage(f, d);
   switch (d.type) {
     case 'console':
       logLine(d.level, d.text, f, d.time);
@@ -432,8 +450,21 @@ function connectEvents() {
 }
 
 // ---------------- UI wiring ----------------
-els.urlForm.addEventListener('submit', (e) => { e.preventDefault(); load(els.url.value); els.url.blur(); });
-els.url.addEventListener('focus', () => els.url.select());
+els.urlForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const picked = suggestIndex >= 0 ? els.history.children[suggestIndex]?.textContent : null;
+  hideHistory();
+  load(picked || els.url.value);
+  els.url.blur();
+});
+els.url.addEventListener('focus', () => { els.url.select(); renderHistory(); });
+els.url.addEventListener('input', renderHistory);
+els.url.addEventListener('blur', hideHistory);
+els.url.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown' && moveSuggest(1)) e.preventDefault();
+  else if (e.key === 'ArrowUp' && moveSuggest(-1)) e.preventDefault();
+  else if (e.key === 'Escape') hideHistory();
+});
 $('btnReload').onclick = reload;
 $('btnBack').onclick = () => frames.forEach((f) => sendCmd(f, { cmd: 'back' }));
 $('btnForward').onclick = () => frames.forEach((f) => sendCmd(f, { cmd: 'forward' }));
@@ -473,8 +504,10 @@ els.levels.onchange = refilter;
 document.querySelectorAll('.tab').forEach((t) => {
   t.onclick = () => {
     document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === t));
-    $('pane-console').classList.toggle('hidden', t.dataset.tab !== 'console');
-    $('pane-network').classList.toggle('hidden', t.dataset.tab !== 'network');
+    for (const name of ['console', 'network', 'autoclick']) $('pane-' + name).classList.toggle('hidden', t.dataset.tab !== name);
+    // ช่องค้นหาและตัวกรองระดับ log ใช้กับ Console/Network เท่านั้น
+    const logs = t.dataset.tab !== 'autoclick';
+    for (const id of ['filter', 'levels']) $(id).style.visibility = logs ? '' : 'hidden';
   };
 });
 els.empty.addEventListener('click', (e) => {
@@ -515,6 +548,12 @@ document.addEventListener('keydown', (e) => {
 });
 
 new ResizeObserver(() => layout()).observe(els.stage);
+
+autoclick.init({
+  frames: () => frames,
+  log: (level, text, f) => logLine(level, text, f),
+  sendCmd,
+});
 
 // ---------------- start ----------------
 fillDevices();
